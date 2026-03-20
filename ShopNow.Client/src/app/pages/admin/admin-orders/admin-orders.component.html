@@ -1,0 +1,233 @@
+<div class="admin-orders">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Orders</h1>
+      <p>{{ orders.length }} total orders</p>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="order-stats">
+    <div class="stat-pill">
+      <i class="fas fa-shopping-cart"></i>
+      <span>Total: <strong>{{ orders.length }}</strong></span>
+    </div>
+    <div class="stat-pill pending">
+      <i class="fas fa-clock"></i>
+      <span>Pending: <strong>{{ getPendingCount() }}</strong></span>
+    </div>
+    <div class="stat-pill delivered">
+      <i class="fas fa-check-circle"></i>
+      <span>Delivered: <strong>{{ getDeliveredCount() }}</strong></span>
+    </div>
+    <div class="stat-pill revenue">
+      <i class="fas fa-dollar-sign"></i>
+      <span>Revenue: <strong>${{ getTotalRevenue().toFixed(2) }}</strong></span>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert success" *ngIf="successMessage">
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+  </div>
+  <div class="alert error" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="status-filters">
+      <button *ngFor="let status of statuses"
+              class="filter-btn"
+              [class.active]="selectedStatus === status ||
+              (status === 'All' && !selectedStatus)"
+              (click)="filterByStatus(status === 'All' ? '' : status)">
+        {{ status }}
+      </button>
+    </div>
+
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text"
+             [(ngModel)]="searchQuery"
+             placeholder="Search orders...">
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">
+    <i class="fas fa-spinner fa-spin"></i>
+    Loading orders...
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state"
+       *ngIf="!isLoading && orders.length === 0">
+    <i class="fas fa-shopping-cart"></i>
+    <h3>No orders yet</h3>
+    <p>Orders will appear here when customers place them.</p>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="orders-table"
+       *ngIf="!isLoading && orders.length > 0">
+
+    <div class="table-header">
+      <span>Order ID</span>
+      <span>Date</span>
+      <span>Items</span>
+      <span>Total</span>
+      <span>Status</span>
+      <span>Actions</span>
+    </div>
+
+    <div class="table-row"
+         *ngFor="let order of filteredOrders">
+
+      <span class="order-id">#{{ order.id }}</span>
+
+      <span class="order-date">
+        {{ order.orderDate | date:'MMM d, y' }}
+      </span>
+
+      <span class="order-items">
+        {{ order.items?.length ?? 0 }}
+        {{ order.items?.length === 1 ? 'item' : 'items' }}
+      </span>
+
+      <span class="order-total">
+        ${{ order.totalAmount.toFixed(2) }}
+      </span>
+
+      <span class="status-badge"
+            [class]="getStatusClass(order.status)">
+        {{ order.status }}
+      </span>
+
+      <div class="row-actions">
+        <button class="btn-view"
+                (click)="viewOrder(order)">
+          <i class="fas fa-eye"></i> View
+        </button>
+
+        <div class="status-dropdown"
+             *ngIf="getNextStatuses(order.status).length > 0">
+          <button class="btn-update">
+            <i class="fas fa-edit"></i> Update
+          </button>
+          <div class="dropdown-menu">
+            <button *ngFor="let s of getNextStatuses(order.status)"
+                    (click)="updateStatus(order.id, s)"
+                    [class]="'status-option ' + getStatusClass(s)">
+              <i class="fas fa-arrow-right"></i> {{ s }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Order Detail Panel -->
+  <div class="order-detail-overlay"
+       *ngIf="selectedOrder"
+       (click)="closeOrder()">
+    <div class="order-detail-panel"
+         (click)="$event.stopPropagation()">
+
+      <div class="detail-header">
+        <div>
+          <h2>Order #{{ selectedOrder.id }}</h2>
+          <span class="status-badge"
+                [class]="getStatusClass(selectedOrder.status)">
+            {{ selectedOrder.status }}
+          </span>
+        </div>
+        <button class="btn-close" (click)="closeOrder()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="detail-body">
+
+        <!-- Order Info -->
+        <div class="detail-section">
+          <h4><i class="fas fa-info-circle"></i> Order Info</h4>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Order Date</span>
+              <span class="value">
+                {{ selectedOrder.orderDate | date:'medium' }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">Total Amount</span>
+              <span class="value price">
+                ${{ selectedOrder.totalAmount.toFixed(2) }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">Shipping Address</span>
+              <span class="value">
+                {{ selectedOrder.shippingAddress || 'Not provided' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="detail-section">
+          <h4><i class="fas fa-box"></i> Items Ordered</h4>
+          <div class="items-list">
+            <div class="item-row"
+                 *ngFor="let item of selectedOrder.items">
+              <img [src]="item.imageUrl ||
+                   'https://via.placeholder.com/60x60'"
+                   [alt]="item.productName">
+              <div class="item-details">
+                <strong>{{ item.productName }}</strong>
+                <span>Qty: {{ item.quantity }}</span>
+              </div>
+              <div class="item-price">
+                <span class="unit">
+                  ${{ item.unitPrice.toFixed(2) }} each
+                </span>
+                <strong>
+                  ${{ item.total.toFixed(2) }}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="detail-section"
+             *ngIf="getNextStatuses(selectedOrder.status).length > 0">
+          <h4>
+            <i class="fas fa-edit"></i> Update Status
+          </h4>
+          <div class="status-buttons">
+            <button *ngFor="let s of
+                    getNextStatuses(selectedOrder.status)"
+                    class="btn-status"
+                    [class]="getStatusClass(s)"
+                    (click)="updateStatus(selectedOrder.id, s)">
+              <i class="fas fa-arrow-right"></i> {{ s }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Final Status -->
+        <div class="detail-section final-status"
+             *ngIf="getNextStatuses(selectedOrder.status).length === 0">
+          <i class="fas fa-check-circle"></i>
+          Order is {{ selectedOrder.status }}
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

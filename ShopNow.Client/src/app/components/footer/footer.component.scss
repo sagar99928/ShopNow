@@ -1,0 +1,39 @@
+.footer {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 0 20px;
+  margin-top: 60px;
+
+  h5 {
+    font-weight: 700;
+    margin-bottom: 15px;
+    i { margin-right: 8px; }
+  }
+
+  p { color: rgba(255,255,255,0.8); }
+
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      transition: color 0.3s;
+      &:hover { color: white; }
+    }
+    li { margin-bottom: 8px; }
+  }
+
+  .social-links {
+    display: flex;
+    gap: 15px;
+    a {
+      color: white;
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+      &:hover { transform: scale(1.2); }
+    }
+  }
+
+  hr { border-color: rgba(255,255,255,0.2); }
+}

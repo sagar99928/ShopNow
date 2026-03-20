@@ -1,0 +1,60 @@
+<div class="admin-wrapper">
+
+  <!-- ═══ SIDEBAR ══════════════════════════════ -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="admin-logo">
+        <i class="fas fa-shopping-bag"></i>
+        <span>ShopNow</span>
+      </div>
+      <div class="admin-badge">Admin Panel</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard"
+         routerLinkActive="active"
+         class="nav-item">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/products"
+         routerLinkActive="active"
+         class="nav-item">
+        <i class="fas fa-box"></i>
+        <span>Products</span>
+      </a>
+      <a routerLink="/admin/orders"
+         routerLinkActive="active"
+         class="nav-item">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Orders</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">
+          <i class="fas fa-user-shield"></i>
+        </div>
+        <div class="admin-details">
+          <strong>{{ adminName }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+      <a routerLink="/" class="btn-view-site">
+        <i class="fas fa-external-link-alt"></i>
+        View Site
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═════════════════════════ -->
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

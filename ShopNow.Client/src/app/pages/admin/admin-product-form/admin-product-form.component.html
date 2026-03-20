@@ -1,0 +1,232 @@
+<div class="product-form-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <button class="btn-back" (click)="cancel()">
+      <i class="fas fa-arrow-left"></i> Back to Products
+    </button>
+    <h1>
+      <i class="fas fa-box"></i>
+      {{ isEditing ? 'Edit Product' : 'Add New Product' }}
+    </h1>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="fas fa-spinner fa-spin"></i>
+    Loading product...
+  </div>
+
+  <!-- Error -->
+  <div class="alert error" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Form -->
+  <div class="form-container" *ngIf="!isLoading">
+    <div class="form-grid">
+
+      <!-- Left Column -->
+      <div class="form-left">
+
+        <!-- Image Upload -->
+        <div class="form-card">
+          <h3><i class="fas fa-image"></i> Product Image</h3>
+
+          <div class="image-upload-area"
+               [class.has-image]="imagePreview">
+
+            <img *ngIf="imagePreview"
+                 [src]="imagePreview"
+                 alt="Preview"
+                 class="image-preview-img">
+
+            <div class="upload-content" *ngIf="!imagePreview">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Click or drag to upload</p>
+              <span>JPG, PNG, WEBP up to 5MB</span>
+            </div>
+
+            <input type="file"
+                   accept="image/*"
+                   (change)="onFileSelected($event)"
+                   class="file-input">
+          </div>
+
+          <div class="image-actions" *ngIf="imagePreview">
+            <label class="btn-change-image">
+              <i class="fas fa-edit"></i> Change Image
+              <input type="file"
+                     accept="image/*"
+                     (change)="onFileSelected($event)"
+                     style="display:none">
+            </label>
+            <button class="btn-remove-image"
+                    (click)="removeImage()">
+              <i class="fas fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Flags -->
+        <div class="form-card">
+          <h3><i class="fas fa-tag"></i> Product Flags</h3>
+          <div class="flags">
+            <label class="flag-item">
+              <div class="flag-toggle"
+                   [class.active]="form.isNew"
+                   (click)="form.isNew = !form.isNew">
+                <div class="toggle-dot"></div>
+              </div>
+              <div class="flag-info">
+                <strong>Mark as New</strong>
+                <span>Shows "NEW" badge on product</span>
+              </div>
+            </label>
+            <label class="flag-item">
+              <div class="flag-toggle"
+                   [class.active]="form.isFeatured"
+                   (click)="form.isFeatured = !form.isFeatured">
+                <div class="toggle-dot"></div>
+              </div>
+              <div class="flag-info">
+                <strong>Mark as Featured</strong>
+                <span>Shows on homepage featured section</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="form-right">
+
+        <!-- Basic Info -->
+        <div class="form-card">
+          <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+
+          <div class="field">
+            <label>Product Name <span class="required">*</span></label>
+            <input type="text"
+                   [(ngModel)]="form.name"
+                   placeholder="e.g. Wireless Headphones"
+                   class="input">
+          </div>
+
+          <div class="field">
+            <label>Description</label>
+            <textarea [(ngModel)]="form.description"
+                      placeholder="Describe the product..."
+                      rows="4"
+                      class="input"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Category <span class="required">*</span></label>
+            <select [(ngModel)]="form.categoryId" class="input">
+              <option [value]="0" disabled>Select a category</option>
+              <option *ngFor="let cat of categories"
+                      [value]="cat.id">
+                {{ cat.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pricing -->
+        <div class="form-card">
+          <h3><i class="fas fa-dollar-sign"></i> Pricing</h3>
+
+          <div class="fields-row">
+            <div class="field">
+              <label>Sale Price <span class="required">*</span></label>
+              <div class="input-with-prefix">
+                <span class="prefix">$</span>
+                <input type="number"
+                       [(ngModel)]="form.price"
+                       placeholder="0.00"
+                       step="0.01"
+                       min="0"
+                       class="input">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Original Price</label>
+              <div class="input-with-prefix">
+                <span class="prefix">$</span>
+                <input type="number"
+                       [(ngModel)]="form.originalPrice"
+                       placeholder="0.00"
+                       step="0.01"
+                       min="0"
+                       class="input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Discount Preview -->
+          <div class="discount-preview"
+               *ngIf="form.originalPrice > form.price && form.price > 0">
+            <i class="fas fa-tag"></i>
+            Discount:
+            <strong>
+              {{ ((form.originalPrice - form.price) /
+                  form.originalPrice * 100).toFixed(0) }}% OFF
+            </strong>
+            — Customers save
+            <strong>
+              ${{ (form.originalPrice - form.price).toFixed(2) }}
+            </strong>
+          </div>
+        </div>
+
+        <!-- Inventory -->
+        <div class="form-card">
+          <h3><i class="fas fa-warehouse"></i> Inventory</h3>
+
+          <div class="field">
+            <label>Stock Quantity <span class="required">*</span></label>
+            <input type="number"
+                   [(ngModel)]="form.stock"
+                   placeholder="0"
+                   min="0"
+                   class="input">
+          </div>
+
+          <div class="stock-indicator"
+               *ngIf="form.stock > 0">
+            <span [class]="form.stock < 10 ? 'low' :
+                           form.stock < 50 ? 'medium' : 'good'">
+              <i class="fas fa-circle"></i>
+              {{ form.stock < 10 ? 'Low Stock' :
+                 form.stock < 50 ? 'Medium Stock' : 'In Stock' }}
+              ({{ form.stock }} units)
+            </span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button class="btn-cancel" (click)="cancel()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+          <button class="btn-save"
+                  (click)="saveProduct()"
+                  [disabled]="isSaving">
+            <i [class]="isSaving ?
+               'fas fa-spinner fa-spin' :
+               'fas fa-save'"></i>
+            {{ isSaving ? 'Saving...' :
+               isEditing ? 'Update Product' :
+               'Create Product' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

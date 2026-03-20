@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35919.96 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopNow.API", "ShopNow.API\ShopNow.API.csproj", "{021F9461-87B6-4D2C-A3B2-CFE8E930F36E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopNow.Core", "ShopNow.Core\ShopNow.Core.csproj", "{950A99E0-0095-47D1-8F3F-EAC1167AA13C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopNow.Infrastructure", "ShopNow.Infrastructure\ShopNow.Infrastructure.csproj", "{B8D14A08-DA76-45DF-B4D3-3232C2F56C57}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{021F9461-87B6-4D2C-A3B2-CFE8E930F36E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{021F9461-87B6-4D2C-A3B2-CFE8E930F36E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{021F9461-87B6-4D2C-A3B2-CFE8E930F36E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{021F9461-87B6-4D2C-A3B2-CFE8E930F36E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{950A99E0-0095-47D1-8F3F-EAC1167AA13C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{950A99E0-0095-47D1-8F3F-EAC1167AA13C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{950A99E0-0095-47D1-8F3F-EAC1167AA13C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{950A99E0-0095-47D1-8F3F-EAC1167AA13C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8D14A08-DA76-45DF-B4D3-3232C2F56C57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8D14A08-DA76-45DF-B4D3-3232C2F56C57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8D14A08-DA76-45DF-B4D3-3232C2F56C57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8D14A08-DA76-45DF-B4D3-3232C2F56C57}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {79EF1A00-57F7-4435-A426-908D9DFACAEC}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,265 @@
+<div class="cart-page">
+  <div class="container">
+
+    <!-- ═══ PAGE HEADER ══════════════════════ -->
+    <div class="page-header">
+      <div class="header-left">
+        <h1>
+          <i class="fas fa-shopping-cart"></i>
+          Shopping Cart
+        </h1>
+        <span class="item-count" *ngIf="cartItems.length > 0">
+          {{ totalItems }} {{ totalItems === 1 ? 'item' : 'items' }}
+        </span>
+      </div>
+      <a routerLink="/products" class="btn-continue">
+        <i class="fas fa-arrow-left"></i> Continue Shopping
+      </a>
+    </div>
+
+    <!-- ═══ EMPTY CART ════════════════════════ -->
+    <div class="empty-cart" *ngIf="cartItems.length === 0">
+      <div class="empty-cart-content">
+        <div class="empty-icon">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h2>Your cart is empty!</h2>
+        <p>Looks like you haven't added anything yet.</p>
+        <a routerLink="/products" class="btn-shop-now">
+          <i class="fas fa-shopping-bag"></i> Start Shopping
+        </a>
+      </div>
+    </div>
+
+    <!-- ═══ CART CONTENT ══════════════════════ -->
+    <div class="cart-content" *ngIf="cartItems.length > 0">
+
+      <!-- Left: Cart Items -->
+      <div class="cart-items-section">
+
+        <!-- Cart Header -->
+        <div class="cart-header">
+          <span>Product</span>
+          <span>Price</span>
+          <span>Quantity</span>
+          <span>Total</span>
+          <span></span>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="cart-item" *ngFor="let item of cartItems">
+
+          <!-- Product Info -->
+          <div class="item-product">
+            <div class="item-img-wrapper">
+              <img [src]="getImageUrl(item.imageUrl)" [alt]="item.name">
+              <span class="item-badge">
+                -{{ getDiscount(item.originalPrice, item.price) }}%
+              </span>
+            </div>
+            <div class="item-details">
+              <span class="item-category">{{ item.category }}</span>
+              <h3 class="item-name">{{ item.name }}</h3>
+              <span class="item-original-price">
+                Original: ${{ item.originalPrice }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Price -->
+          <div class="item-price">
+            <span class="current">${{ item.price }}</span>
+          </div>
+
+          <!-- Quantity -->
+          <div class="item-quantity">
+            <div class="qty-control">
+              <button
+                class="qty-btn"
+                (click)="decreaseQty(item)"
+                [disabled]="item.quantity === 1">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span class="qty-value">{{ item.quantity }}</span>
+              <button class="qty-btn" (click)="increaseQty(item)">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Item Total -->
+          <div class="item-total">
+            <span>${{ getItemTotal(item).toFixed(2) }}</span>
+          </div>
+
+          <!-- Remove -->
+          <div class="item-remove">
+            <button class="btn-remove" (click)="removeItem(item.id)">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Cart Actions -->
+        <div class="cart-actions">
+          <button class="btn-clear" (click)="clearCart()">
+            <i class="fas fa-trash"></i> Clear Cart
+          </button>
+          <div class="savings-badge" *ngIf="totalSavings > 0">
+            <i class="fas fa-tag"></i>
+            You're saving ${{ totalSavings.toFixed(2) }} on this order!
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Order Summary -->
+      <div class="order-summary">
+
+        <h2 class="summary-title">
+          <i class="fas fa-receipt"></i> Order Summary
+        </h2>
+
+        <!-- Promo Code -->
+        <div class="promo-section">
+          <h4>Promo Code</h4>
+          <div class="promo-input-wrapper" *ngIf="!promoApplied">
+            <input
+              type="text"
+              [(ngModel)]="promoCode"
+              placeholder="Enter promo code"
+              class="promo-input"
+              (keyup.enter)="applyPromo()">
+            <button class="btn-apply" (click)="applyPromo()">
+              Apply
+            </button>
+          </div>
+
+          <!-- Error -->
+          <div class="promo-error" *ngIf="promoError">
+            <i class="fas fa-exclamation-circle"></i> {{ promoError }}
+          </div>
+
+          <!-- Applied -->
+          <div class="promo-success" *ngIf="promoApplied">
+            <div class="promo-tag">
+              <i class="fas fa-check-circle"></i>
+              <span>{{ promoCode.toUpperCase() }} — {{ discount }}% OFF</span>
+              <button class="btn-remove-promo" (click)="removePromo()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hint -->
+          <p class="promo-hint" *ngIf="!promoApplied">
+            Try: <strong>SHOPNOW20</strong> for 20% off
+          </p>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="price-breakdown">
+          <div class="price-row">
+            <span>Subtotal ({{ totalItems }} items)</span>
+            <span>${{ subtotal.toFixed(2) }}</span>
+          </div>
+          <div class="price-row savings" *ngIf="totalSavings > 0">
+            <span>Product Savings</span>
+            <span>-${{ totalSavings.toFixed(2) }}</span>
+          </div>
+          <div class="price-row discount" *ngIf="promoApplied">
+            <span>Promo Discount ({{ discount }}%)</span>
+            <span>-${{ discountAmount.toFixed(2) }}</span>
+          </div>
+          <div class="price-row shipping">
+            <span>
+              Shipping
+              <span class="free-tag" *ngIf="shipping === 0">FREE</span>
+            </span>
+            <span *ngIf="shipping > 0">${{ shipping.toFixed(2) }}</span>
+            <span *ngIf="shipping === 0" class="free-text">Free</span>
+          </div>
+
+          <!-- Free shipping progress -->
+          <div class="shipping-progress" *ngIf="shipping > 0">
+            <div class="progress-bar">
+              <div class="progress-fill"
+                   [style.width.%]="(subtotal / 50) * 100">
+              </div>
+            </div>
+            <p class="progress-text">
+              Add <strong>${{ (50 - subtotal).toFixed(2) }}</strong>
+              more for FREE shipping!
+            </p>
+          </div>
+
+          <div class="price-divider"></div>
+
+          <div class="price-row total">
+            <span>Total</span>
+            <span>${{ total.toFixed(2) }}</span>
+          </div>
+        </div>
+
+        <!-- Checkout Button -->
+        <button class="btn-checkout">
+          <i class="fas fa-lock"></i>
+          Proceed to Checkout
+          <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <!-- Trust Badges -->
+        <div class="trust-badges">
+          <div class="badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>Secure Checkout</span>
+          </div>
+          <div class="badge">
+            <i class="fas fa-undo"></i>
+            <span>Easy Returns</span>
+          </div>
+          <div class="badge">
+            <i class="fas fa-truck"></i>
+            <span>Fast Delivery</span>
+          </div>
+        </div>
+
+        <!-- Payment Icons -->
+        <div class="payment-methods">
+          <span>We accept:</span>
+          <div class="payment-icons">
+            <i class="fab fa-cc-visa"></i>
+            <i class="fab fa-cc-mastercard"></i>
+            <i class="fab fa-cc-paypal"></i>
+            <i class="fab fa-cc-apple-pay"></i>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══ RECOMMENDED PRODUCTS ═════════════ -->
+    <div class="recommended" *ngIf="cartItems.length > 0">
+      <h2>You might also like</h2>
+      <div class="recommended-grid">
+        <div class="rec-card" *ngFor="let item of [
+          { name: 'Yoga Mat', price: 29.99, img: 'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400' },
+          { name: 'Coffee Maker', price: 49.99, img: 'https://images.unsplash.com/photo-1520970014086-2208d157c9e2?w=400' },
+          { name: 'Denim Jacket', price: 59.99, img: 'https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=400' },
+          { name: 'Bluetooth Speaker', price: 59.99, img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400' }
+        ]">
+          <img [src]="item.img" [alt]="item.name">
+          <div class="rec-info">
+            <span>{{ item.name }}</span>
+            <strong>${{ item.price }}</strong>
+          </div>
+          <button class="btn-rec-add">
+            <i class="fas fa-plus"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

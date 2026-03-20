@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+appsettings.Development.json
+
+# Angular
+ShopNow.Client/node_modules/
+ShopNow.Client/dist/
+ShopNow.Client/.angular/
+
+# Images uploaded
+ShopNow.API/wwwroot/images/*
+!ShopNow.API/wwwroot/images/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

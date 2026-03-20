@@ -1,0 +1,115 @@
+<div class="admin-products">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Products</h1>
+      <p>{{ products.length }} total products</p>
+    </div>
+    <button class="btn-add" (click)="goToAdd()">
+      <i class="fas fa-plus"></i> Add Product
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert success" *ngIf="successMessage">
+    <i class="fas fa-check-circle"></i>
+    {{ successMessage }}
+  </div>
+  <div class="alert error" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ errorMessage }}
+    <button (click)="errorMessage=''">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text"
+           [(ngModel)]="searchQuery"
+           placeholder="Search products...">
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">
+    <i class="fas fa-spinner fa-spin"></i>
+    Loading products...
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state"
+       *ngIf="!isLoading && products.length === 0">
+    <i class="fas fa-box-open"></i>
+    <h3>No products yet</h3>
+    <p>Click "Add Product" to get started!</p>
+    <button class="btn-add" (click)="goToAdd()">
+      <i class="fas fa-plus"></i> Add First Product
+    </button>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid"
+       *ngIf="!isLoading && products.length > 0">
+    <div class="product-card"
+         *ngFor="let product of filteredProducts">
+
+      <div class="product-img">
+        <img [src]="getImageUrl(product.imageUrl)"
+          [alt]="product.name">
+        <div class="product-badges">
+          <span class="badge new" *ngIf="product.isNew">
+            NEW
+          </span>
+          <span class="badge featured"
+                *ngIf="product.isFeatured">
+            ⭐ Featured
+          </span>
+          <span class="badge discount"
+                *ngIf="getDiscount(product.originalPrice,
+                product.price) > 0">
+            -{{ getDiscount(product.originalPrice,
+               product.price) }}%
+          </span>
+        </div>
+      </div>
+
+      <div class="product-info">
+        <span class="category">{{ product.categoryName }}</span>
+        <h3>{{ product.name }}</h3>
+        <p class="description">{{ product.description }}</p>
+
+        <div class="price-row">
+          <span class="price">${{ product.price }}</span>
+          <span class="original"
+                *ngIf="product.originalPrice > product.price">
+            ${{ product.originalPrice }}
+          </span>
+        </div>
+
+        <div class="stock-row">
+          <span class="stock"
+                [class.low]="product.stock < 10">
+            <i class="fas fa-box"></i>
+            {{ product.stock }} in stock
+          </span>
+        </div>
+      </div>
+
+      <div class="product-actions">
+        <button class="btn-edit"
+                (click)="goToEdit(product.id)">
+          <i class="fas fa-edit"></i> Edit
+        </button>
+        <button class="btn-delete"
+                (click)="deleteProduct(product.id,
+                product.name)">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

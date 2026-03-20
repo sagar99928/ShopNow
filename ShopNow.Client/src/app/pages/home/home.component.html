@@ -1,0 +1,217 @@
+<!-- ═══ HERO SECTION ═══════════════════════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fas fa-bolt"></i> New Arrivals This Week
+    </div>
+    <h1>
+      Discover Amazing <br>
+      <span class="gradient-text">Products</span> For You
+    </h1>
+    <p>Shop the latest trends with unbeatable prices.
+       Free shipping on orders over $50.</p>
+    <div class="hero-buttons">
+      <a routerLink="/products" class="btn-shop">
+        <i class="fas fa-shopping-bag"></i> Shop Now
+      </a>
+      <a routerLink="/products" class="btn-explore">
+        <i class="fas fa-compass"></i> Explore
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <strong>10K+</strong>
+        <span>Products</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <strong>50K+</strong>
+        <span>Customers</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <strong>4.9★</strong>
+        <span>Rating</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-image">
+    <div class="hero-img-wrapper">
+      <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600"
+           alt="Shopping">
+      <div class="floating-card card-1">
+        <i class="fas fa-truck"></i>
+        <span>Free Delivery</span>
+      </div>
+      <div class="floating-card card-2">
+        <i class="fas fa-shield-alt"></i>
+        <span>Secure Payment</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES BAR ════════════════════════════════ -->
+<section class="features-bar">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-item">
+        <i class="fas fa-truck"></i>
+        <div>
+          <strong>Free Shipping</strong>
+          <span>On orders over $50</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fas fa-undo"></i>
+        <div>
+          <strong>Easy Returns</strong>
+          <span>30-day return policy</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fas fa-shield-alt"></i>
+        <div>
+          <strong>Secure Payment</strong>
+          <span>100% protected</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fas fa-headset"></i>
+        <div>
+          <strong>24/7 Support</strong>
+          <span>Always here for you</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIES ══════════════════════════════════ -->
+<section class="categories-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Shop by <span class="gradient-text">Category</span></h2>
+      <p>Find exactly what you're looking for</p>
+    </div>
+    <div class="categories-grid">
+      <div class="category-card"
+          *ngFor="let cat of categories"
+          [style.background]="cat.bg"
+          [routerLink]="['/products']"
+          [queryParams]="{category: cat.name}">
+        <div class="cat-icon" [style.color]="cat.color">
+          <i [class]="cat.icon"></i>
+        </div>
+        <span>{{ cat.name }}</span>
+        <i class="fas fa-arrow-right arrow" [style.color]="cat.color"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED PRODUCTS ═══════════════════════════ -->
+<section class="products-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Featured <span class="gradient-text">Products</span></h2>
+      <p>Handpicked just for you</p>
+    </div>
+    <div class="products-grid">
+      <div class="product-card"
+           *ngFor="let product of featuredProducts">
+
+        <!-- Product Image -->
+        <div class="product-img-wrapper">
+
+          <!-- TOP LEFT: NEW + Featured badges -->
+          <div class="home-badges">
+            <span class="badge-new" *ngIf="product.isNew">
+              NEW
+            </span>
+            <span class="badge-featured" *ngIf="product.isFeatured">
+              ⭐ Featured
+            </span>
+          </div>
+
+          <!-- TOP RIGHT: Discount badge -->
+          <div class="discount-badge"
+               *ngIf="getDiscount(product.originalPrice,
+               product.price) > 0">
+            -{{ getDiscount(product.originalPrice, product.price) }}%
+          </div>
+
+          <img [src]="product.image" [alt]="product.name">
+
+          <div class="product-overlay">
+            <button class="btn-quick-view">
+              <i class="fas fa-eye"></i> Quick View
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+          <span class="product-category">{{ product.category }}</span>
+          <h3 class="product-name">{{ product.name }}</h3>
+
+          <!-- Rating -->
+          <div class="product-rating">
+            <span class="stars">
+              <i class="fas fa-star"
+                 *ngFor="let s of getStars(product.rating)"></i>
+            </span>
+            <span class="rating-text">
+              {{ product.rating }} ({{ product.reviews }})
+            </span>
+          </div>
+
+          <!-- Price -->
+          <div class="product-price">
+            <span class="current-price">${{ product.price }}</span>
+            <span class="original-price"
+                  *ngIf="product.originalPrice > product.price">
+              ${{ product.originalPrice }}
+            </span>
+          </div>
+
+          <!-- Add to Cart -->
+          <button class="btn-add-cart"
+            [class.added]="isInCart(product.id)"
+            (click)="addToCart(product)">
+            <i [class]="isInCart(product.id) ?
+              'fas fa-check' : 'fas fa-shopping-cart'"></i>
+            {{ isInCart(product.id) ? 'Added!' : 'Add to Cart' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View All Button -->
+    <div class="text-center mt-4">
+      <a routerLink="/products" class="btn-view-all">
+        View All Products <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROMO BANNER ════════════════════════════════ -->
+<section class="promo-banner">
+  <div class="container">
+    <div class="promo-content">
+      <div class="promo-text">
+        <h2>🔥 Special Offer</h2>
+        <h3>Get 20% OFF your first order!</h3>
+        <p>Use code <strong>SHOPNOW20</strong> at checkout</p>
+        <a routerLink="/products" class="btn-promo">
+          Claim Offer <i class="fas fa-tag"></i>
+        </a>
+      </div>
+      <div class="promo-image">
+        <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=400"
+             alt="Special Offer">
+      </div>
+    </div>
+  </div>
+</section>
